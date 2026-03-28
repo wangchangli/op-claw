@@ -11,8 +11,10 @@ import java.nio.file.Path;
 import java.util.List;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
+import okhttp3.mockwebserver.RecordedRequest;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -38,6 +40,20 @@ class HttpMessageFlowTest {
 
     @Autowired
     private TestRestTemplate restTemplate;
+
+    @BeforeEach
+    void resetStorage() throws IOException {
+      Path sessionsDir = storageRoot.resolve("sessions");
+      if (!Files.exists(sessionsDir)) {
+        Files.createDirectories(sessionsDir);
+        return;
+      }
+      try (var stream = Files.list(sessionsDir)) {
+        for (Path file : stream.toList()) {
+          Files.deleteIfExists(file);
+        }
+      }
+    }
 
     @BeforeAll
     static void setUp() throws IOException {
@@ -79,6 +95,17 @@ class HttpMessageFlowTest {
         assertThat(secondJson.get("sessionKey").asText())
                 .isEqualTo(firstJson.get("sessionKey").asText());
 
+        RecordedRequest firstProviderRequest = MOCK_WEB_SERVER.takeRequest();
+        RecordedRequest secondProviderRequest = MOCK_WEB_SERVER.takeRequest();
+        assertProviderRequest(firstProviderRequest, "test-key", List.of(message("user", "你好")));
+        assertProviderRequest(
+          secondProviderRequest,
+          "test-key",
+          List.of(
+            message("user", "你好"),
+            message("assistant", "第一条回复"),
+            message("user", "继续")));
+
         List<Path> transcriptFiles;
         try (var stream = Files.list(storageRoot.resolve("sessions"))) {
             transcriptFiles = stream.toList();
@@ -101,19 +128,51 @@ class HttpMessageFlowTest {
         JsonNode secondJson = OBJECT_MAPPER.readTree(secondResponse.getBody());
 
         assertThat(firstJson.get("sessionKey").asText()).isNotEqualTo(secondJson.get("sessionKey").asText());
+
+        MOCK_WEB_SERVER.takeRequest();
+        MOCK_WEB_SERVER.takeRequest();
+    }
+
+    @Test
+    void shouldUseGroupSessionScopeForRoomMessages() throws Exception {
+        MOCK_WEB_SERVER.enqueue(jsonResponse("room-1-a"));
+        MOCK_WEB_SERVER.enqueue(jsonResponse("room-1-b"));
+        MOCK_WEB_SERVER.enqueue(jsonResponse("room-2"));
+
+        ResponseEntity<String> firstResponse = sendMessage("user-a", "群里第一条", "group", "room-1");
+        ResponseEntity<String> secondResponse = sendMessage("user-b", "群里第二条", "group", "room-1");
+        ResponseEntity<String> thirdResponse = sendMessage("user-a", "另一个群", "group", "room-2");
+
+        JsonNode firstJson = OBJECT_MAPPER.readTree(firstResponse.getBody());
+        JsonNode secondJson = OBJECT_MAPPER.readTree(secondResponse.getBody());
+        JsonNode thirdJson = OBJECT_MAPPER.readTree(thirdResponse.getBody());
+
+        assertThat(firstJson.get("sessionKey").asText()).isEqualTo("agent:main:http-test:group:room-1");
+        assertThat(secondJson.get("sessionKey").asText()).isEqualTo(firstJson.get("sessionKey").asText());
+        assertThat(thirdJson.get("sessionKey").asText()).isEqualTo("agent:main:http-test:group:room-2");
+        assertThat(thirdJson.get("sessionKey").asText()).isNotEqualTo(firstJson.get("sessionKey").asText());
+
+        MOCK_WEB_SERVER.takeRequest();
+        MOCK_WEB_SERVER.takeRequest();
+        MOCK_WEB_SERVER.takeRequest();
     }
 
     private ResponseEntity<String> sendMessage(String senderId, String text) {
+        return sendMessage(senderId, text, "direct", null);
+    }
+
+    private ResponseEntity<String> sendMessage(String senderId, String text, String chatType, String targetId) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         String body = """
                 {
                   "channel": "http-test",
                   "senderId": "%s",
-                  "chatType": "direct",
+                  "chatType": "%s",
+                  "targetId": %s,
                   "text": "%s"
                 }
-                """.formatted(senderId, text);
+                """.formatted(senderId, chatType, jsonStringOrNull(targetId), text);
         return restTemplate.exchange(
                 "http://localhost:" + port + "/api/messages",
                 HttpMethod.POST,
@@ -137,4 +196,28 @@ class HttpMessageFlowTest {
                         }
                         """.formatted(content));
     }
+
+              private void assertProviderRequest(RecordedRequest request, String apiKey, List<JsonNode> expectedMessages)
+                  throws Exception {
+                assertThat(request.getHeader(HttpHeaders.AUTHORIZATION)).isEqualTo("Bearer " + apiKey);
+                JsonNode requestJson = OBJECT_MAPPER.readTree(request.getBody().readUtf8());
+                assertThat(requestJson.get("model").asText()).isEqualTo("test-model");
+                assertThat(requestJson.get("messages")).hasSize(expectedMessages.size());
+                for (int index = 0; index < expectedMessages.size(); index++) {
+                  assertThat(requestJson.get("messages").get(index)).isEqualTo(expectedMessages.get(index));
+                }
+              }
+
+              private JsonNode message(String role, String content) throws Exception {
+                return OBJECT_MAPPER.readTree("""
+                    {
+                      "role": "%s",
+                      "content": "%s"
+                    }
+                    """.formatted(role, content));
+              }
+
+              private String jsonStringOrNull(String value) {
+                return value == null ? "null" : '"' + value + '"';
+              }
 }

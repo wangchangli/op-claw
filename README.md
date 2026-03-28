@@ -15,6 +15,9 @@
 - [docs/00-plan.md](docs/00-plan.md)
 - [docs/01-openclaw-core-architecture.md](docs/01-openclaw-core-architecture.md)
 - [docs/02-java-mvp-implementation-outline.md](docs/02-java-mvp-implementation-outline.md)
+- [docs/03-project-skeleton-and-core-runtime.md](docs/03-project-skeleton-and-core-runtime.md)
+- [docs/04-build-environment-and-first-e2e.md](docs/04-build-environment-and-first-e2e.md)
+- [docs/05-validation-and-cli-runtime.md](docs/05-validation-and-cli-runtime.md)
 
 ## 当前工程结构
 
@@ -31,7 +34,14 @@
 
 ## 当前状态
 
-第一版项目骨架已建立，但当前环境中的 Java 版本仍低于目标版本，正式编译和运行需要先切换到 Java 21。
+第一版项目骨架和主消息链路已经建立，并且已经补上了一批关键验证：
+
+- direct session 复用验证
+- 不同 sender 的 session 隔离验证
+- group session scope 验证
+- provider 请求格式验证
+- transcript 持久化后重新加载验证
+- CLI `agent-run` 已接入真实 runtime
 
 ## 本地运行
 
@@ -68,6 +78,15 @@ curl -X POST http://localhost:18789/api/messages \
 	}'
 ```
 
+通过 CLI 发起一轮本地调用：
+
+```bash
+export OPENAI_API_KEY=your-api-key
+mvn -q -pl op-claw-cli -am org.codehaus.mojo:exec-maven-plugin:3.5.0:java \
+	-Dexec.mainClass=ai.openclaw.opclaw.cli.OpClawCli \
+	-Dexec.args='agent-run --message "你好" --channel cli --sender user-001'
+```
+
 ## 测试
 
 运行端到端测试：
@@ -83,4 +102,7 @@ mvn -q test
 - HTTP 消息可以得到回复
 - 同一 sender 会复用同一 session
 - 不同 sender 会生成不同 session
+- 不同 group scope 会生成不同 session
+- provider 请求体会带上正确的 model、history 和鉴权头
 - transcript 会被写入本地文件
+- transcript 可以被新的 store 实例重新加载

@@ -168,3 +168,4 @@
 - [02-java-mvp-implementation-outline.md](./02-java-mvp-implementation-outline.md)
 - [03-project-skeleton-and-core-runtime.md](./03-project-skeleton-and-core-runtime.md)
 - [04-build-environment-and-first-e2e.md](./04-build-environment-and-first-e2e.md)
+- [05-validation-and-cli-runtime.md](./05-validation-and-cli-runtime.md)
