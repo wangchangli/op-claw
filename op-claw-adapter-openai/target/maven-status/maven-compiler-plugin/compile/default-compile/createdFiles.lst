@@ -1,0 +1,10 @@
+ai/openclaw/opclaw/adapter/openai/OpenAiChatResponse$Message.class
+ai/openclaw/opclaw/adapter/openai/OpenAiProviderConfiguration.class
+META-INF/spring-configuration-metadata.json
+ai/openclaw/opclaw/adapter/openai/OpenAiChatResponse$Choice.class
+ai/openclaw/opclaw/adapter/openai/OpenAiClient.class
+ai/openclaw/opclaw/adapter/openai/OpenAiCompatibleProvider.class
+ai/openclaw/opclaw/adapter/openai/OpenAiChatRequest.class
+ai/openclaw/opclaw/adapter/openai/OpenAiProviderProperties.class
+ai/openclaw/opclaw/adapter/openai/OpenAiChatResponse.class
+ai/openclaw/opclaw/adapter/openai/OpenAiChatRequest$Message.class

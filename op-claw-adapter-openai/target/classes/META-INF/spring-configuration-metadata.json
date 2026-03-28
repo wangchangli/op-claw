@@ -1,0 +1,36 @@
+{
+  "groups": [
+    {
+      "name": "opclaw.models.providers.openai",
+      "type": "ai.openclaw.opclaw.adapter.openai.OpenAiProviderProperties",
+      "sourceType": "ai.openclaw.opclaw.adapter.openai.OpenAiProviderProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "opclaw.models.providers.openai.api-key",
+      "type": "java.lang.String",
+      "sourceType": "ai.openclaw.opclaw.adapter.openai.OpenAiProviderProperties",
+      "defaultValue": ""
+    },
+    {
+      "name": "opclaw.models.providers.openai.base-url",
+      "type": "java.lang.String",
+      "sourceType": "ai.openclaw.opclaw.adapter.openai.OpenAiProviderProperties",
+      "defaultValue": "https:\/\/api.openai.com"
+    },
+    {
+      "name": "opclaw.models.providers.openai.model",
+      "type": "java.lang.String",
+      "sourceType": "ai.openclaw.opclaw.adapter.openai.OpenAiProviderProperties",
+      "defaultValue": "gpt-4.1-mini"
+    },
+    {
+      "name": "opclaw.models.providers.openai.timeout",
+      "type": "java.time.Duration",
+      "sourceType": "ai.openclaw.opclaw.adapter.openai.OpenAiProviderProperties",
+      "defaultValue": "30s"
+    }
+  ],
+  "hints": []
+}

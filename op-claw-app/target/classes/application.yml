@@ -1,0 +1,22 @@
+server:
+  port: ${OP_CLAW_SERVER_PORT:18789}
+
+opclaw:
+  gateway:
+    port: ${OP_CLAW_SERVER_PORT:18789}
+  agents:
+    default-agent-id: ${OP_CLAW_DEFAULT_AGENT_ID:main}
+  models:
+    providers:
+      openai:
+        base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+        api-key: ${OPENAI_API_KEY:}
+        model: ${OPENAI_MODEL:gpt-4.1-mini}
+        timeout: PT30S
+  channels:
+    http:
+      enabled: true
+      token: ${OP_CLAW_HTTP_TOKEN:}
+      request-timeout: PT30S
+  storage:
+    root-dir: ${user.home}/.op-claw

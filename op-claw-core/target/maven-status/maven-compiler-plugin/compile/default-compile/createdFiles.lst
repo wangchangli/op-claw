@@ -1,0 +1,16 @@
+ai/openclaw/opclaw/core/model/SessionTranscript.class
+ai/openclaw/opclaw/core/spi/RouteResolver.class
+ai/openclaw/opclaw/core/spi/ChannelAdapter.class
+ai/openclaw/opclaw/core/model/SessionKey.class
+ai/openclaw/opclaw/core/model/AgentResponse.class
+ai/openclaw/opclaw/core/model/AgentRequest.class
+ai/openclaw/opclaw/core/model/TranscriptEntry.class
+ai/openclaw/opclaw/core/model/TranscriptEntry$Role.class
+ai/openclaw/opclaw/core/spi/ModelProvider.class
+ai/openclaw/opclaw/core/model/InboundMessage.class
+ai/openclaw/opclaw/core/model/RoutePeer.class
+ai/openclaw/opclaw/core/model/ChatType.class
+ai/openclaw/opclaw/core/spi/SessionStore.class
+ai/openclaw/opclaw/core/spi/AgentRuntime.class
+ai/openclaw/opclaw/core/model/ReplyPayload.class
+ai/openclaw/opclaw/core/model/ResolvedRoute.class
