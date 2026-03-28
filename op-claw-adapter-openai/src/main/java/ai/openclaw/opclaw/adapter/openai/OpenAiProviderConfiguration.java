@@ -15,6 +15,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 public class OpenAiProviderConfiguration {
     @Bean
     WebClient openAiWebClient(OpenAiProviderProperties properties) {
+        properties.validate();
         WebClient.Builder builder = WebClient.builder()
                 .baseUrl(properties.getBaseUrl())
                 .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)

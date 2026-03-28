@@ -18,6 +18,7 @@
 - [docs/03-project-skeleton-and-core-runtime.md](docs/03-project-skeleton-and-core-runtime.md)
 - [docs/04-build-environment-and-first-e2e.md](docs/04-build-environment-and-first-e2e.md)
 - [docs/05-validation-and-cli-runtime.md](docs/05-validation-and-cli-runtime.md)
+- [docs/06-config-health-and-errors.md](docs/06-config-health-and-errors.md)
 
 ## 当前工程结构
 
@@ -42,6 +43,9 @@
 - provider 请求格式验证
 - transcript 持久化后重新加载验证
 - CLI `agent-run` 已接入真实 runtime
+- `config-validate` 会对配置文件做实际绑定和规则校验
+- `/api/health` 可返回当前运行时健康摘要
+- HTTP 接口已具备统一错误响应结构
 
 ## 本地运行
 
@@ -78,6 +82,12 @@ curl -X POST http://localhost:18789/api/messages \
 	}'
 ```
 
+查看健康状态：
+
+```bash
+curl http://localhost:18789/api/health
+```
+
 通过 CLI 发起一轮本地调用：
 
 ```bash
@@ -85,6 +95,21 @@ export OPENAI_API_KEY=your-api-key
 mvn -q -pl op-claw-cli -am org.codehaus.mojo:exec-maven-plugin:3.5.0:java \
 	-Dexec.mainClass=ai.openclaw.opclaw.cli.OpClawCli \
 	-Dexec.args='agent-run --message "你好" --channel cli --sender user-001'
+```
+
+校验配置文件：
+
+```bash
+mvn -q -DskipTests install
+```
+
+然后运行：
+
+```bash
+mvn -q -f op-claw-cli/pom.xml org.codehaus.mojo:exec-maven-plugin:3.5.0:java \
+	-Dexec.mainClass=ai.openclaw.opclaw.cli.OpClawCli \
+	-Dexec.classpathScope=runtime \
+	-Dexec.args='config-validate -f op-claw-app/src/main/resources/application.yml'
 ```
 
 ## 测试
@@ -106,3 +131,5 @@ mvn -q test
 - provider 请求体会带上正确的 model、history 和鉴权头
 - transcript 会被写入本地文件
 - transcript 可以被新的 store 实例重新加载
+- 健康检查接口可返回结构化状态
+- 验证错误、鉴权错误和 provider 错误会返回统一 JSON 错误结构

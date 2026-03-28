@@ -1,14 +1,27 @@
 package ai.openclaw.opclaw.app.config;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.nio.file.Path;
 import java.time.Duration;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+@Validated
 @ConfigurationProperties(prefix = "opclaw")
 public class OpClawProperties {
+    @Valid
     private Gateway gateway = new Gateway();
+
+    @Valid
     private Agents agents = new Agents();
+
+    @Valid
     private Channels channels = new Channels();
+
+    @Valid
     private Storage storage = new Storage();
 
     public Gateway getGateway() {
@@ -43,7 +56,23 @@ public class OpClawProperties {
         this.storage = storage;
     }
 
+    public void validate() {
+        if (gateway == null || gateway.getPort() < 1) {
+            throw new IllegalStateException("opclaw.gateway.port must be greater than 0");
+        }
+        if (agents == null || agents.getDefaultAgentId() == null || agents.getDefaultAgentId().isBlank()) {
+            throw new IllegalStateException("opclaw.agents.default-agent-id must not be blank");
+        }
+        if (channels == null || channels.getHttp() == null || channels.getHttp().getRequestTimeout() == null) {
+            throw new IllegalStateException("opclaw.channels.http.request-timeout must not be null");
+        }
+        if (storage == null || storage.getRootDir() == null) {
+            throw new IllegalStateException("opclaw.storage.root-dir must not be null");
+        }
+    }
+
     public static class Gateway {
+        @Min(1)
         private int port = 18789;
 
         public int getPort() {
@@ -56,6 +85,7 @@ public class OpClawProperties {
     }
 
     public static class Agents {
+        @NotBlank
         private String defaultAgentId = "main";
 
         public String getDefaultAgentId() {
@@ -68,6 +98,7 @@ public class OpClawProperties {
     }
 
     public static class Channels {
+        @Valid
         private Http http = new Http();
 
         public Http getHttp() {
@@ -81,6 +112,7 @@ public class OpClawProperties {
         public static class Http {
             private boolean enabled = true;
             private String token = "";
+            @NotNull
             private Duration requestTimeout = Duration.ofSeconds(30);
 
             public boolean isEnabled() {
@@ -110,6 +142,7 @@ public class OpClawProperties {
     }
 
     public static class Storage {
+        @NotNull
         private Path rootDir = Path.of(System.getProperty("user.home"), ".op-claw");
 
         public Path getRootDir() {

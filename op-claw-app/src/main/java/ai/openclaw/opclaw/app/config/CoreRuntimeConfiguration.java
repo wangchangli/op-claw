@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Configuration;
 public class CoreRuntimeConfiguration {
     @Bean
     RouteResolver routeResolver(OpClawProperties properties) {
+        properties.validate();
         return new DefaultRouteResolver(properties.getAgents().getDefaultAgentId());
     }
 

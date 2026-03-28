@@ -31,6 +31,9 @@ public class HttpMessageController {
     public HttpReplyResponse sendMessage(
             @RequestHeader(value = "X-Op-Claw-Token", required = false) String token,
             @Valid @RequestBody HttpInboundRequest request) {
+        if (!properties.isEnabled()) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "HTTP channel is disabled");
+        }
         enforceTokenIfConfigured(token);
         InboundMessage inboundMessage = new InboundMessage(
                 request.channel() == null || request.channel().isBlank() ? "http-test" : request.channel(),
